@@ -16,6 +16,7 @@
 
 import { ManualPromise } from '@isomorphic/manualPromise';
 import { escapeWithQuotes } from '@isomorphic/stringUtils';
+import { assert } from '@isomorphic/assert';
 
 import { fixtures } from '../common';
 import { filterStackFile, formatLocation } from '../util';
@@ -157,11 +158,7 @@ class Fixture {
   private async _teardownInternal() {
     if (typeof this.registration.fn !== 'function')
       return;
-    if (this._usages.size !== 0) {
-      // TODO: replace with assert.
-      console.error('Internal error: fixture integrity at', this._teardownDescription.title);  // eslint-disable-line no-console
-      this._usages.clear();
-    }
+    assert(this._usages.size === 0, 'Internal error: fixture integrity at ' + this._teardownDescription.title);
     if (this._useFuncFinished) {
       this._useFuncFinished.resolve();
       this._useFuncFinished = undefined;
